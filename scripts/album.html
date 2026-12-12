@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>婚纱照选片册 · 硅基影集</title>
+<style>
+:root {
+  --paper:#f8f6f1;--ink:#24231e;--muted:#68645d;--line:#d9d4c9;
+  --wine:#762d37;--tint:#f5ebe8;
+  --serif:Georgia,"Songti SC","Noto Serif CJK SC","STSong","SimSun",serif;
+  font:16px/1.6 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;
+  color:var(--ink);background:var(--paper);
+}
+*{box-sizing:border-box}
+body,h1,h2,p,figure{margin:0}
+body:has(dialog[open]){overflow:hidden}
+button,select,textarea,input{font:inherit;color:inherit}
+button,select,label{cursor:pointer}
+button{border:none;background:none;padding:0}
+button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #ac5762;outline-offset:3px}
+button:hover{color:var(--wine)}
+button:active{opacity:.85}
+svg{display:block;flex:none;width:18px;height:18px;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.icon-text{display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+.kicker{font:normal 12px/1.35 Georgia,serif;letter-spacing:.17em;color:var(--wine)}
+.wrap{max-width:1640px;margin:auto;padding:0 clamp(20px,5vw,86px)}
+header,.intro,footer,.bar,.stage-foot,.actions,.title-row,.role-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{height:76px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;font:600 21px var(--serif);letter-spacing:.15em}
+.brand svg{width:45px;height:37px;stroke-width:1.4;color:var(--wine)}
+nav{display:flex;align-items:center;gap:clamp(16px,2.3vw,36px);font-size:15px}
+nav button{padding:9px 0}
+.intro{align-items:end;margin:clamp(28px,3.5vw,60px) 0 clamp(22px,2.4vw,40px)}
+h1{font:500 clamp(36px,4.2vw,61px)/1.24 var(--serif);letter-spacing:.055em;margin-top:10px}
+.intro-right{display:grid;gap:8px;text-align:right;color:var(--muted);padding-bottom:3px;font-size:15px}
+.count{color:var(--ink);font-size:16px}
+.count i{font:italic 26px/1 Georgia,serif;color:var(--wine);margin-right:5px}
+.count span{border-left:1px solid #c8beba;margin:0 15px}
+#gallery{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(26px,3vw,46px) clamp(14px,1.65vw,30px)}
+.card{min-width:0;text-align:left;align-self:start}
+.photo{display:block;aspect-ratio:4/5;overflow:hidden;background:#ede9e1}
+.photo img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
+.line{display:flex;align-items:center;gap:10px;margin:13px 0 5px}
+.line i{font:italic 17px Georgia,serif;color:var(--wine)}
+.line strong{font:600 clamp(19px,1.5vw,24px)/1.35 var(--serif);letter-spacing:.06em}
+.line svg{margin-left:auto;width:20px;height:20px;color:var(--muted);transition:transform .25s}
+.caption{color:var(--muted);display:block;font-size:14px;line-height:1.6;text-wrap:pretty}
+@media(hover:hover){.card:hover .photo img{transform:scale(1.035)}.card:hover svg{transform:translate(2px,-2px);color:var(--wine)}}
+footer{border-top:1px solid var(--line);margin-top:48px;padding:23px 0 32px;color:var(--muted);font-size:14px}
+dialog{border:0;color:inherit;padding:0;max-width:calc(100% - 40px);max-height:94vh;max-height:94dvh;background:var(--paper);box-shadow:0 22px 90px #17130f40}
+dialog::backdrop{background:#221914a6}
+#editor{width:1160px;height:min(94vh,880px);height:min(94dvh,880px)}
+#editor[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+.bar{border-bottom:1px solid var(--line);padding:11px 18px 11px 24px}
+.bar .kicker{display:flex;align-items:baseline;gap:12px}
+#counter{font:italic 17px/1.35 Georgia,serif;letter-spacing:.025em}
+.toolbar{display:flex;gap:4px;align-items:center}
+.icon{width:38px;height:38px;display:grid;place-items:center;border-radius:50%;flex:none}
+.icon:hover{background:#0000000a}
+.icon svg{width:21px;height:21px}
+#close{margin-left:14px}
+#spread{display:grid;grid-template-columns: minmax(0,1fr) minmax(470px, .96fr);min-height:0}
+.stage{min-width:0;background:#eae6df;padding:24px 24px 14px;display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0}
+#zoom{display:block;width:100%;height:100%;min-height:0;cursor:zoom-in}
+#preview{display:block;width:100%;height:100%;object-fit:contain}
+.stage-foot{color:#58514b;line-height:1.4;font-size:14px;align-items:center;padding-top:12px}
+.stage-foot button{padding:6px 0}
+.options{min-width:0;min-height:0;display:flex;flex-direction:column}
+.scroll{min-height:0;overflow:auto;overscroll-behavior:contain;padding:clamp(18px,2.2vw,34px);flex:1}
+h2{font:600 32px/1.35 var(--serif);letter-spacing:.07em}
+#tagline{font-size:15px;color:var(--muted);margin-top:3px}
+.title-row{margin:24px 0 10px}
+h3{margin:0;font-size:16px;font-weight:600}
+#shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.shot,select,.action{border:1px solid #d1cbbf;background:#fffefa;border-radius:5px;font-size:15px}
+.shot{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;line-height:1.4;padding:9px 3px;min-height:64px}
+.shot small{font:italic 14px Georgia,serif;color:var(--muted)}
+.shot[aria-pressed=true]{color:var(--wine);background:var(--tint);border-color:var(--wine);box-shadow:inset 0 0 0 .5px var(--wine);font-weight:600}
+.shot[aria-pressed=true] small{color:var(--wine)}
+.shot:hover,.action:hover{border-color:var(--wine)}
+#pose{font-size:15px;line-height:1.7;margin-top:12px}
+.hint,#status,.role-row{color:var(--muted);font-size:14px}
+.fields{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;margin-top:22px;border-top:1px solid var(--line);padding-top:18px}
+.fields label{display:block;font-size:15px;font-weight:600}
+select{display:block;margin-top:6px;width:100%;padding:8px 11px;min-height:43px;font-weight:400}
+.role-row{margin-top:9px;flex-wrap:wrap;gap:4px 12px}
+.role-row label{display:flex;align-items:center;gap:6px;color:var(--ink);padding:4px 0}
+input[type=checkbox]{accent-color:var(--wine);width:17px;height:17px;margin:0}
+textarea{display:block;width:100%;padding:12px 14px;resize:vertical;border:1px solid var(--line);border-radius:5px;background:#fffefa;font-size:15px;line-height:1.75}
+.guide-note{margin-top:10px}
+.actions{border-top:1px solid var(--line);padding:15px clamp(18px,2.2vw,34px);padding-bottom:max(15px,env(safe-area-inset-bottom))}
+.action{min-height:48px;font-size:16px;padding:9px 12px;flex:1}
+.primary{color:white;background:var(--wine);border-color:var(--wine)}
+.primary:hover{color:white;background:#5d252e}
+#flash{position:absolute;bottom:88px;right:26px;max-width:calc(100% - 52px);background:#252620;color:white;border-radius:5px;padding:10px 18px;font-size:15px;pointer-events:none}
+#flash:empty{display:none}
+#guide{width:690px}
+.guide-body{padding:22px 26px 28px}
+#guide h2{font-size:24px}
+#guide img{display:block;width:100%;height:auto;max-height:40vh;object-fit:contain}
+#guide figcaption{text-align:center;margin:8px 0 20px}
+ol{padding-left:1.6em;margin:16px 0 0}
+li{margin:7px 0;line-height:1.7}
+li::marker{color:var(--wine)}
+#lightbox{width:100%;height:100%;max-width:100%;max-height:100%;background:#151515;color:white}
+#lightbox img{width:100%;height:100%;display:block;object-fit:contain}
+#lightbox button{position:absolute;right:14px;top:14px;background:#0009;width:46px;height:46px;color:white}
+@media(max-width:1080px){
+  #gallery{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .stage{padding:16px}
+  .stage-foot{font-size:13px}
+}
+@media(max-width:840px){
+  #editor{width:100%;height:100vh;height:100dvh;max-height:100dvh;max-width:100%}
+  #editor[open]{grid-template-rows:auto minmax(0,1fr) auto}
+  #spread{display:block;overflow:auto;overscroll-behavior:contain}
+  .stage{display:flex;flex-direction:column;padding:12px 16px 8px}
+  #zoom{height:clamp(195px,29vh,380px);height:clamp(195px,29dvh,380px)}
+  .stage-foot{padding-top:2px;font-size:14px}
+  .options,.scroll{display:contents}
+  .settings{padding:18px 20px 24px}
+  .actions{background:var(--paper);padding-top:12px}
+  .bar{padding:7px 10px 7px 20px}
+  .title-row{margin-top:18px}
+  h2{font-size:27px}
+  #flash{bottom:88px;right:16px;max-width:calc(100% - 32px)}
+}
+@media(max-width:720px){
+  .wrap{padding:0 16px}
+  header{height:63px}
+  .brand{gap:6px;font-size:18px;letter-spacing:.07em}
+  .brand svg{width:36px}
+  nav{font-size:14px;gap:16px}
+  nav svg{display:none}
+  .intro{display:block;margin:25px 0 18px}
+  .intro-right{text-align:left;margin-top:12px;gap:5px;font-size:14px}
+  .count i{font-size:21px}
+  .count{font-size:14px}
+  .kicker{font-size:11px}
+  h1{font-size:34px}
+  #gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}
+  .line{gap:6px;margin:10px 0 3px}
+  .line i{font-size:15px}
+  .line strong{letter-spacing:0;font-size:18px}
+  .line svg{width:17px;height:17px}
+  .caption{font-size:13px}
+  footer{margin-top:32px;display:block;font-size:13px}
+  footer .kicker{display:none}
+  .action{font-size:15px;padding:9px 5px}
+  .bar .kicker{font-size:12px;letter-spacing:.1em}
+  #close{margin-left:5px}
+  .shot{font-size:14px;min-height:62px}
+  .guide-body{padding:15px 18px;font-size:15px}
+  #guide h2{font-size:21px}
+  #guide{max-width:calc(100% - 22px)}
+  .settings{padding:16px 16px 24px}
+  .actions{padding-left:16px;padding-right:16px;gap:9px}
+  textarea,select{font-size:16px}
+}
+@media(max-width:370px){
+  .line svg,.action svg{display:none}
+  .bar .kicker{letter-spacing:0;gap:6px}
+  .shot{font-size:13px}
+  .role-row{font-size:13px}
+  .action{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true">
+  <symbol id="cross" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M15 4h5v5m0-5-6 6M9 20H4v-5m0 5 6-6"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+</svg>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 48 38" aria-hidden="true"><g transform="rotate(-24 24 19)"><ellipse cx="17" cy="19" rx="11" ry="15"/><ellipse cx="31" cy="19" rx="11" ry="15"/></g><path d="M35 2v8m-4-4h8"/></svg>
+      硅基影集
+    </div>
+    <nav aria-label="帮助">
+      <button id="referenceOpen" class="icon-text"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9" r="1.5"/><path d="m3 17 5-4 3 2 5-5 5 5"/></svg>示范原照</button>
+      <button id="guideOpen" class="icon-text"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1-1.5 2.5M12 16.5v.1"/></svg>使用说明</button>
+    </nav>
+  </header>
+  <main>
+    <div class="intro">
+      <div><div class="kicker" lang="en">THE WEDDING COLLECTION</div><h1>婚纱照选片册</h1></div>
+      <div class="intro-right">
+        <div class="count"><i id="seriesCount"></i>个系列<span></span><i id="shotCount"></i>套构图</div>
+        <p>点开样片挑构图，把提示词和你们的照片一起发给 ImageGen。</p>
+      </div>
+    </div>
+    <div id="gallery"></div>
+  </main>
+  <footer><p>所有样片均为 AI 生成的虚构新人。选片册离线运行，无需上传照片。</p><div class="kicker" lang="en">GUIJI &nbsp; / &nbsp; WEDDING</div></footer>
+</div>
+<dialog id="editor" aria-labelledby="seriesName">
+  <div class="bar">
+    <div class="kicker"><span id="counter"></span> &nbsp; 婚纱照选片册</div>
+    <div class="toolbar">
+      <button class="icon" id="prev" title="上个系列" aria-label="上个系列"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+      <button class="icon" id="next" title="下个系列" aria-label="下个系列"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+      <button class="icon" id="close" aria-label="关闭选片" autofocus><svg><use href="#cross"/></svg></button>
+    </div>
+  </div>
+  <div id="spread">
+    <figure class="stage">
+      <button id="zoom" aria-label="放大系列样片"><img id="preview" alt=""></button>
+      <figcaption class="stage-foot"><span id="sampleTitle"></span><button class="icon-text" id="expandButton"><svg aria-hidden="true"><use href="#expand"/></svg>放大</button></figcaption>
+    </figure>
+    <div class="options">
+      <div class="scroll">
+        <div class="settings">
+          <h2 id="seriesName"></h2><p id="tagline"></p>
+          <div class="title-row"><h3>选择构图</h3><span class="hint">仅第 1 款配有样片</span></div>
+          <div id="shots" role="group" aria-label="构图"></div>
+          <p id="pose"></p>
+          <div class="fields">
+            <label>你的参考照片<select id="material"><option value="pair">一张双人合照</option><option value="singles">两张单人照</option></select></label>
+            <label>画幅比例<select id="ratio"></select></label>
+          </div>
+          <div class="role-row">
+            <span id="mapping"></span>
+            <label><input type="checkbox" id="swap">互换角色</label>
+          </div>
+          <div class="title-row"><h3><label for="prompt">完整提示词</label></h3><span id="status"></span></div>
+          <textarea id="prompt" rows="6" readonly spellcheck="false"></textarea>
+          <p class="hint guide-note">在 ImageGen 里附上你们的原照和本条提示词。出图后请核对两人的长相、服饰和手部细节。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="actions">
+    <button id="download" class="action icon-text"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>下载本组 6 条</button>
+    <button id="copy" class="action icon-text primary"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H4v13h1"/></svg>复制提示词</button>
+  </div>
+  <div id="flash" role="status" aria-live="polite"></div>
+</dialog>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <div class="bar"><h2 id="guideTitle">从合照到婚纱照</h2><button class="icon" id="guideClose" aria-label="关闭说明"><svg><use href="#cross"/></svg></button></div>
+  <div class="guide-body">
+    <figure id="sourceFigure">
+      <img src="assets/reference.png" alt="虚构情侣的生活合照" loading="lazy">
+      <figcaption class="hint">本册样片使用的 AI 虚构情侣原照</figcaption>
+    </figure>
+    <ol>
+      <li>准备一张两人同框的合照，或每人一张清晰的单人照。正面自然光、五官无遮挡的照片更方便比对。</li>
+      <li>挑选系列、构图、参考照片类型和画幅。A 穿婚纱或旗袍，B 穿西装。下方的左右指原照位置，成片站位按所选动作安排。原图顺序相反时勾选「互换角色」。</li>
+      <li>点击「复制提示词」，与原照一起发给 ImageGen。建议先生成一张，核对五官、手部和服饰，再继续同系列的其他构图。</li>
+    </ol>
+    <p class="hint guide-note">选片册只生成文字，无需上传照片。下载的文本中有本组全部构图，每次选一条使用。样片仅示意风格，生成结果会有差异。</p>
+  </div>
+</dialog>
+<dialog id="lightbox" aria-label="样片大图"><img id="full" alt=""><button class="icon" id="zoomClose" aria-label="关闭大图"><svg><use href="#cross"/></svg></button></dialog>
+<script>
+'use strict';
+const DATA = /*CATALOG*/;
+const $ = (s) => document.querySelector(s);
+const album = DATA.styles;
+const pad = n => String(n).padStart(2, '0');
+let seriesIndex = 0, shotIndex = 0, flashTimer;
+const series = () => album[seriesIndex];
+const text = (selector, value) => { $(selector).textContent = value; };
+function notice(message) {
+  clearTimeout(flashTimer);
+  text('#flash', message);
+  if (message) flashTimer = setTimeout(() => text('#flash', ''), 2900);
+}
+function makePrompt(shot) {
+  const key = $('#material').value + ($('#swap').checked ? '_swap' : '');
+  const values = {...series(), ...shot, bind: DATA.bind[key], ratio: $('#ratio').value};
+  if (['1:1','3:2','16:9'].includes(values.ratio)) values.frame = values.frame.replace('竖向视野','镜头');
+  return DATA.pattern.replace(/\{\{(\w+)\}\}/g, (_, field) => values[field]);
+}
+function update() {
+  const shot = series().shots[shotIndex];
+  const who = $('#material').value === 'pair' ? ['左侧', '右侧'] : ['图 1', '图 2'];
+  if ($('#swap').checked) who.reverse();
+  text('#mapping', (series().id === '02' ? 'A 旗袍 · ' : 'A 婚纱 · ') + who[0] + '　B 西装 · ' + who[1]);
+  text('#status', pad(shotIndex + 1) + '　' + shot.name);
+  text('#pose', shot.pose);
+  $('#prompt').value = makePrompt(shot);
+  $('#prompt').scrollTop = 0;
+  $('#shots').querySelectorAll('.shot').forEach((node, i) => {
+    node.setAttribute('aria-pressed', String(i === shotIndex));
+  });
+  notice('');
+}
+function choose(index) {
+  seriesIndex = (index + album.length) % album.length;
+  shotIndex = 0;
+  const item = series();
+  text('#counter', item.id + ' / ' + pad(album.length));
+  text('#seriesName', item.name);
+  text('#tagline', item.tagline);
+  text('#sampleTitle', '样片 01　' + item.shots[0].name);
+  $('#preview').src = 'assets/' + item.id + '.png';
+  $('#preview').alt = item.name + ' · ' + item.shots[0].name;
+  $('#shots').replaceChildren(...item.shots.map((shot, i) => {
+    const button = document.createElement('button');
+    button.className = 'shot';
+    button.dataset.index = i;
+    const number = document.createElement('small');
+    number.textContent = pad(i + 1);
+    const title = document.createElement('span');
+    title.textContent = shot.name;
+    button.append(number, title);
+    button.title = shot.frame;
+    button.onclick = () => { shotIndex = i; update(); };
+    return button;
+  }));
+  update();
+  if (!$('#editor').open) $('#editor').showModal();
+  $('#spread').scrollTop = 0;
+  $('.scroll').scrollTop = 0;
+}
+function openGuide(reference) {
+  $('#sourceFigure').hidden = !reference;
+  text('#guideTitle', reference ? '示范原照' : '从合照到婚纱照');
+  $('#guide').showModal();
+  $('#guide').scrollTop = 0;
+}
+function openZoom() {
+  $('#full').src = $('#preview').src;
+  $('#full').alt = $('#preview').alt;
+  $('#lightbox').showModal();
+}
+async function copyPrompt() {
+  const field = $('#prompt');
+  const value = field.value;
+  let ok = false;
+  try {
+    await navigator.clipboard.writeText(value);
+    ok = true;
+  } catch {
+    if (value !== field.value || !$('#editor').open) return;
+    field.focus();
+    field.select();
+    field.setSelectionRange(0, field.value.length);
+    try { ok = document.execCommand('copy'); } catch {}
+    if (ok) $('#copy').focus({preventScroll:true});
+    else field.scrollIntoView({block:'center'});
+  }
+  notice(ok ? '已复制，可与人物照一起发给 ImageGen' : '请长按选中的文字或按 Ctrl / ⌘ + C 复制');
+}
+function downloadSeries() {
+  const item = series();
+  const contents = item.shots.map((shot,i) => {
+    return item.id + '-' + (i + 1) + '　' + item.name + ' · ' + shot.name + '\n\n' + makePrompt(shot);
+  }).join('\n\n────────────────────\n\n');
+  const url = URL.createObjectURL(new Blob(['\uFEFF', contents], {type:'text/plain;charset=utf-8'}));
+  const link = document.createElement('a');
+  link.download = item.id + '-' + item.name + '-' + $('#ratio').value.replace(':','x') + '.txt';
+  link.href = url;
+  $('#editor').append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 15000);
+}
+text('#seriesCount', album.length);
+text('#shotCount', album.reduce((n, item) => n + item.shots.length, 0));
+for (const ratio of DATA.ratios) $('#ratio').add(new Option(ratio, ratio));
+$('#ratio').value = '4:5';
+for (const [index, item] of album.entries()) {
+  const card = document.createElement('button');
+  card.className = 'card';
+  card.dataset.id = item.id;
+  card.innerHTML = '<span class="photo"><img alt=""></span><span class="line"><i></i><strong></strong><svg aria-hidden="true"><use href="#arrow"/></svg></span><span class="caption"></span>';
+  const image = card.querySelector('img');
+  image.loading = index < 2 ? 'eager' : 'lazy';
+  image.src = 'assets/' + item.id + '.png';
+  card.querySelector('i').textContent = item.id;
+  card.querySelector('strong').textContent = item.name;
+  card.querySelector('.caption').textContent = item.tagline;
+  card.onclick = () => choose(index);
+  $('#gallery').append(card);
+}
+$('#referenceOpen').onclick = () => openGuide(true);
+$('#guideOpen').onclick = () => openGuide(false);
+$('#guideClose').onclick = () => $('#guide').close();
+$('#zoom').onclick = $('#expandButton').onclick = openZoom;
+$('#lightbox').onclick = () => $('#lightbox').close();
+$('#close').onclick = () => $('#editor').close();
+$('#prev').onclick = () => choose(seriesIndex - 1);
+$('#next').onclick = () => choose(seriesIndex + 1);
+$('#copy').onclick = copyPrompt;
+$('#download').onclick = downloadSeries;
+for (const sel of ['#material','#ratio','#swap']) $(sel).onchange = update;
+for (const modal of [$('#editor'),$('#guide')]) {
+  modal.addEventListener('click', event => {
+    if (event.target !== modal) return;
+    const rect = modal.getBoundingClientRect();
+    if (event.clientX < rect.left || event.clientX > rect.right ||
+        event.clientY < rect.top || event.clientY > rect.bottom) modal.close();
+  });
+}
+</script>
+</body>
+</html>

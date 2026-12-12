@@ -1,0 +1,4 @@
+interface:
+  display_name: "硅基 · 双人婚纱照"
+  short_description: "上传两张单人照或一张合照，从十个系列六十套构图中挑选并制作婚纱照"
+  default_prompt: "用 $guiji-wedding-photo 把我们两张单人照做成一组韩系极简婚纱照，先出一张黑沙发主纱。"
