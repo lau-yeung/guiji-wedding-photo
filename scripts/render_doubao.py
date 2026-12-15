@@ -27,7 +27,9 @@ RESULT_JS = """() => {
         && im.naturalWidth >= 1000);
     return hit.length ? hit[hit.length-1].src : '';
 }"""
-QUOTA_HINTS = ("免费额度已用完", "额度已用完", "开通订阅畅享更多额度")
+# 只认生图额度相关的整句。侧边栏里历史会话标题可能就叫「…免费额度已用完」，
+# 用泛化的「额度已用完」会误判，因此改为较长的特征句，并与基准值比较。
+QUOTA_HINTS = ("图片生成免费额度已用完", "今日免费额度已用完", "开通订阅畅享更多额度")
 # 缩略图与参考图的平均像素差（0-255，RGB），超过就认定贴错了图。
 # 实测同图经缩放 / 压缩 / 裁剪 / 留白后差异 <=31，不同照片与无关图 >=51。
 REF_DIFF_LIMIT = 42.0
@@ -272,7 +274,7 @@ def run(job_path, wait):
             page.screenshot(path=str(SHOT / f"doubao-{code}-login.png"))
             ctx.close()
             raise SystemExit("豆包未登录，先跑 login")
-        quota_base = 0
+        quota_base = quota_hits(page)
         try:
             quota_guard(page, code, quota_base)
         except SystemExit:
