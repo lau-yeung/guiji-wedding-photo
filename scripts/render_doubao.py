@@ -20,6 +20,13 @@ URL = "https://www.doubao.com/chat/create-image"
 PROFILE = Path.home() / "Library/Caches" / "doubao-profile"
 SHOT = Path("/tmp")
 EDITOR = "[contenteditable=true]"
+RESULT_JS = """() => {
+    const list = [...document.querySelectorAll('img')];
+    const hit = list.filter(im => (im.currentSrc||im.src||'').includes('rc_gen_image')
+        && !(im.currentSrc||im.src||'').includes('cthumb')
+        && im.naturalWidth >= 1000);
+    return hit.length ? hit[hit.length-1].src : '';
+}"""
 QUOTA_HINTS = ("免费额度已用完", "额度已用完", "开通订阅畅享更多额度")
 # 缩略图与参考图的平均像素差（0-255，RGB），超过就认定贴错了图。
 # 实测同图经缩放 / 压缩 / 裁剪 / 留白后差异 <=31，不同照片与无关图 >=51。
@@ -74,6 +81,36 @@ def quota_guard(page, code, base):
         f"豆包提示图片生成额度已用完，已停止。截图 {SHOT / f'doubao-{code}-quota.png'}；"
         "等额度重置或开通订阅后再跑"
     )
+
+
+def recover_result(page, prompt):
+    """发送后页面可能停在别的会话，成图已经生成却抓不到。
+    按本次提示词的镜头句到最近几个会话里认领，避免拿到其他任务的图。"""
+    match = re.search(r"镜头｜(.{10,24})", prompt)
+    key = match.group(1) if match else prompt[-60:-20]
+    hrefs = page.evaluate(
+        """() => [...document.querySelectorAll('a[href*="/chat/"]')]
+            .map(a => a.getAttribute('href'))
+            .filter(h => h && !h.includes('create-image'))"""
+    )
+    tried = 0
+    for href in dict.fromkeys(hrefs):
+        if tried >= 4:
+            break
+        tried += 1
+        url = href if href.startswith("http") else "https://www.doubao.com" + href
+        try:
+            page.goto(url, wait_until="domcontentloaded", timeout=30000)
+            time.sleep(4)
+            if key not in page.locator("body").inner_text():
+                continue
+            found = page.evaluate(RESULT_JS)
+            if found:
+                print(f"当前页没等到，已在会话 {href} 找回成图")
+                return found
+        except Exception as exc:
+            print("查找会话失败：", exc)
+    return ""
 
 
 def tile_handles(page):
@@ -286,17 +323,13 @@ def run(job_path, wait):
             except SystemExit:
                 ctx.close()
                 raise
-            url = page.evaluate(
-                """() => {
-                    const list = [...document.querySelectorAll('img')];
-                    const hit = list.filter(im => (im.currentSrc||im.src||'').includes('rc_gen_image')
-                        && !(im.currentSrc||im.src||'').includes('cthumb')
-                        && im.naturalWidth >= 1000);
-                    return hit.length ? hit[hit.length-1].src : '';
-                }"""
-            )
+            url = page.evaluate(RESULT_JS)
             if url:
                 break
+            if tick == 18:
+                url = recover_result(page, job["prompt"])
+                if url:
+                    break
             if tick % 6 == 0:
                 page.screenshot(path=str(SHOT / f"doubao-{code}-t{tick}.png"))
         page.screenshot(path=str(SHOT / f"doubao-{code}-done.png"))
